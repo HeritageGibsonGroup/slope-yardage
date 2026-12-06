@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slope Yardage</title>
+<meta name="theme-color" content="#1f6f3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slope Yds">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --green: #1f6f3f; --green-dark: #164f2d; --green-soft: #e3f0e6;
+    --ink: #111; --muted: #5b6660; --line: #cfd8d2; --bg: #f4f7f4; --card: #fff;
+    --up: #b3471d; --down: #1d5fb3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  header { background: var(--green); color: #fff; display: flex; align-items: center;
+    justify-content: space-between; padding: 10px 14px; }
+  main { padding-top: 10px !important; }
+  header h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: .2px; }
+  header button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 10px;
+    font-size: 16px; font-weight: 600; padding: 9px 14px; }
+  main { max-width: 480px; margin: 0 auto; padding: 14px 14px 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 10px 12px; margin-bottom: 8px; }
+  .label { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .6px; margin-bottom: 6px; }
+  .label small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .stepper { display: grid; grid-template-columns: 60px 1fr 60px; gap: 10px; align-items: center; }
+  .stepper button { height: 54px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--green-soft); color: var(--green-dark); font-size: 34px; font-weight: 700; }
+  .stepper button:active { background: #c9e2cf; }
+  .stepper input { width: 100%; height: 54px; text-align: center; font-size: 38px; font-weight: 800;
+    border: 2px solid var(--line); border-radius: 14px; color: var(--ink); background: #fff;
+    font-family: inherit; -moz-appearance: textfield; }
+  .stepper input:focus { outline: none; border-color: var(--green); }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .unit { text-align: center; color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .toggle button { height: 48px; border-radius: 14px; border: 2px solid var(--line); background: #fff;
+    font-size: 20px; font-weight: 700; color: var(--muted); }
+  .toggle button.on.up { background: var(--up); border-color: var(--up); color: #fff; }
+  .toggle button.on.down { background: var(--down); border-color: var(--down); color: #fff; }
+  select { width: 100%; height: 50px; font-size: 20px; font-weight: 600; border-radius: 14px;
+    border: 2px solid var(--line); background: #fff; padding: 0 14px; color: var(--ink);
+    font-family: inherit; -webkit-appearance: none; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 22px, calc(100% - 15px) 22px;
+    background-size: 7px 7px; background-repeat: no-repeat; }
+  .result { background: var(--green); color: #fff; border: 0; text-align: center; padding: 12px; }
+  .result .label { color: rgba(255,255,255,.75); margin-bottom: 2px; }
+  .big { font-size: 68px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .club { font-size: 28px; font-weight: 800; line-height: 1.15; }
+  .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 8px; }
+  .row2 > div { background: rgba(255,255,255,.12); border-radius: 12px; padding: 6px 4px; }
+  .adj { font-size: 16px; margin-top: 6px; color: rgba(255,255,255,.92); }
+  .detail { font-size: 14px; color: var(--muted); text-align: center; line-height: 1.5; }
+  /* settings */
+  .clubs { width: 100%; border-collapse: collapse; }
+  .clubs th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
+    text-align: center; padding: 4px 2px 8px; font-weight: 600; }
+  .clubs th:nth-child(2) { text-align: left; }
+  .clubs td { padding: 4px 2px; border-top: 1px solid #eef1ef; text-align: center; }
+  .clubs td.name { text-align: left; font-weight: 600; font-size: 16px; }
+  .clubs input[type=number] { width: 66px; height: 42px; font-size: 19px; text-align: center;
+    border: 1px solid var(--line); border-radius: 10px; font-family: inherit; }
+  .clubs input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--green); }
+  .clubs tr.off td.name, .clubs tr.off input[type=number] { opacity: .4; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 10px 2px 0; }
+  .btn { width: 100%; height: 54px; border-radius: 14px; border: 0; font-size: 18px; font-weight: 700;
+    margin-top: 10px; }
+  .btn.primary { background: var(--green); color: #fff; }
+  .btn.plain { background: #fff; color: var(--up); border: 1px solid var(--line); }
+  .ratio { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ratio input { width: 80px; height: 42px; font-size: 19px; text-align: center; border: 1px solid var(--line);
+    border-radius: 10px; font-family: inherit; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Slope Yardage</h1>
+  <button id="navBtn" type="button">My Clubs</button>
+</header>
+
+<main id="calcView">
+  <section class="card">
+    <div class="label">Yardage to flag <small>(rangefinder)</small></div>
+    <div class="stepper">
+      <button type="button" data-step="yd" data-d="-1" aria-label="Yardage minus 1">&minus;</button>
+      <input id="yd" type="number" inputmode="numeric" min="1" max="400" step="1" aria-label="Yardage">
+      <button type="button" data-step="yd" data-d="1" aria-label="Yardage plus 1">+</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="label">Slope <small>(degrees)</small></div>
+    <div class="stepper">
+      <button type="button" data-step="deg" data-d="-1" aria-label="Slope minus 1">&minus;</button>
+      <input id="deg" type="number" inputmode="decimal" min="0" max="45" step="0.5" aria-label="Slope degrees">
+      <button type="button" data-step="deg" data-d="1" aria-label="Slope plus 1">+</button>
+    </div>
+    <div class="toggle">
+      <button type="button" class="up" data-dir="up">&uarr; Uphill</button>
+      <button type="button" class="down" data-dir="down">&darr; Downhill</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="label">Club (optional)</div>
+    <select id="club" aria-label="Club"></select>
+  </section>
+
+  <section class="card result" aria-live="polite">
+    <div class="label">Plays like</div>
+    <div class="big" id="plays">&ndash;</div>
+    <div class="adj" id="adj">&nbsp;</div>
+    <div class="row2">
+      <div><div class="label">Club</div><div class="club" id="recClub">&ndash;</div></div>
+      <div><div class="label">vs. its carry</div><div class="club" id="vsCarry">&ndash;</div></div>
+    </div>
+    <div class="adj" id="hint">&nbsp;</div>
+  </section>
+
+  <div class="detail" id="detail"></div>
+</main>
+
+<main id="setView" hidden>
+  <section class="card">
+    <div class="label">My clubs</div>
+    <table class="clubs">
+      <thead><tr><th>Bag</th><th>Club</th><th>Carry<br>yds</th><th>Descent<br>angle&deg;</th></tr></thead>
+      <tbody id="clubRows"></tbody>
+    </table>
+    <p class="note">Enter your own carry distances. Untick clubs that aren't in your bag.
+      Descent angles start about 3&deg; flatter than typical tour averages; change them if a
+      launch monitor has measured yours.</p>
+  </section>
+  <section class="card">
+    <div class="ratio">
+      <div><div class="label" style="margin:0">Downhill ratio</div></div>
+      <input id="ratio" type="number" inputmode="decimal" step="0.05" min="0.5" max="1.2">
+    </div>
+    <p class="note">Downhill uses this share of each club's uphill factor (0.9 = 90%). A falling
+      ball steepens below your level, so downhill gains a little less than uphill loses.</p>
+  </section>
+  <button class="btn primary" id="doneBtn" type="button">Done</button>
+  <button class="btn plain" id="resetBtn" type="button">Reset to defaults</button>
+  <p class="note" style="text-align:center">Plays like = flat distance + height change &times; club factor,
+    where factor = 1 &divide; tan(descent angle). Wind, temperature and altitude aren't included.</p>
+</main>
+
+<script>
+const DEFAULT_CLUBS = [
+  ["Driver", 230, 35], ["3-wood", 210, 40], ["5-wood", 195, 43], ["Hybrid", 185, 44],
+  ["4-iron", 175, 46], ["5-iron", 165, 47], ["6-iron", 155, 47], ["7-iron", 145, 47],
+  ["8-iron", 135, 47], ["9-iron", 125, 48], ["PW", 115, 49], ["Gap wedge", 100, 50],
+  ["Sand wedge", 85, 52], ["Lob wedge", 70, 54],
+].map(([name, carry, angle]) => ({ name, carry, angle, inBag: true }));
+const KEY = "slopeYardage.v1";
+
+function defaults() {
+  return { clubs: DEFAULT_CLUBS.map(c => ({ ...c })), downRatio: 0.9,
+           yd: 150, deg: 5, dir: "up", club: "" };
+}
+let S;
+try { S = { ...defaults(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
+catch { S = defaults(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+const $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180;
+
+// ---------- the maths (same steps as the spreadsheet) ----------
+function factor(club, uphill) {
+  const up = 1 / Math.tan(rad(club.angle));
+  return uphill ? up : up * S.downRatio;
+}
+function nearest(clubs, yards) {
+  return clubs.reduce((best, c) =>
+    Math.abs(c.carry - yards) < Math.abs(best.carry - yards) ? c : best);
+}
+function compute(yd, signedDeg, clubs, overrideName) {
+  const flat = yd * Math.cos(rad(signedDeg));
+  const rise = yd * Math.sin(rad(signedDeg));
+  const uphill = signedDeg >= 0;
+  const override = clubs.find(c => c.name === overrideName);
+  let f;
+  if (override) {
+    f = factor(override, uphill);
+  } else {
+    const c1 = nearest(clubs, flat + rise);          // step 1: rough guess, factor 1.0
+    const c2 = nearest(clubs, flat + rise * factor(c1, uphill)); // step 2: re-check club
+    f = factor(c2, uphill);
+  }
+  const plays = Math.round(flat + rise * f);
+  const club = override || nearest(clubs, plays);
+  return { flat, rise, f, plays, club, vs: plays - club.carry };
+}
+
+// ---------- screen ----------
+function bag() {
+  return S.clubs.filter(c => c.inBag && c.carry > 0 && c.angle > 0 && c.angle < 90);
+}
+function fillClubSelect() {
+  const sel = $("club");
+  const names = bag().map(c => c.name);
+  if (S.club && !names.includes(S.club)) S.club = "";
+  sel.innerHTML = '<option value="">Auto &ndash; pick for me</option>' +
+    names.map(n => `<option>${n}</option>`).join("");
+  sel.value = S.club;
+}
+const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+
+function render() {
+  $("yd").value = S.yd;
+  $("deg").value = S.deg;
+  document.querySelectorAll(".toggle button").forEach(b =>
+    b.classList.toggle("on", b.dataset.dir === S.dir));
+  const yd = parseFloat(S.yd), deg = parseFloat(S.deg);
+  const clubs = bag();
+  if (!(yd > 0) || !(deg >= 0) || deg > 60 || !clubs.length) {
+    $("plays").textContent = "–"; $("recClub").textContent = "–";
+    $("vsCarry").textContent = "–"; $("adj").innerHTML = "&nbsp;"; $("hint").innerHTML = "&nbsp;";
+    $("detail").textContent = clubs.length ? "Enter a yardage and slope." : "Add clubs under My Clubs.";
+    return;
+  }
+  const sd = S.dir === "down" ? -deg : deg;
+  const r = compute(yd, sd, clubs, S.club);
+  $("plays").textContent = r.plays;
+  const a = r.plays - Math.round(yd);
+  $("adj").textContent = a === 0 ? "No change" : `${signed(a)} yds from ${Math.round(yd)}`;
+  $("recClub").textContent = r.club.name;
+  $("vsCarry").textContent = signed(r.vs);
+  $("hint").textContent = r.vs === 0 ? `Stock ${r.club.name} (${r.club.carry} carry)`
+    : r.vs > 0 ? `${r.vs} more than its ${r.club.carry} carry – a bit harder`
+               : `${-r.vs} less than its ${r.club.carry} carry – a bit softer`;
+  const ft = Math.round(Math.abs(r.rise) * 3);
+  $("detail").textContent =
+    `Flat ${Math.round(r.flat)} yds · green ${ft} ft ${r.rise >= 0 ? "above" : "below"} you · factor ${r.f.toFixed(2)}`;
+}
+
+function setVal(key, v) { S[key] = v; save(); render(); }
+
+$("yd").addEventListener("input", e => { S.yd = e.target.value; save(); renderKeepFocus(); });
+$("deg").addEventListener("input", e => { S.deg = e.target.value; save(); renderKeepFocus(); });
+function renderKeepFocus() {
+  // re-render results without overwriting the box the user is typing in
+  const y = $("yd").value, d = $("deg").value;
+  render(); $("yd").value = y; $("deg").value = d;
+}
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.step, d = +b.dataset.d;
+  const cur = parseFloat(S[k]) || 0;
+  const min = k === "yd" ? 1 : 0, max = k === "yd" ? 400 : 45;
+  setVal(k, Math.min(max, Math.max(min, Math.round((cur + d) * 10) / 10)));
+}));
+document.querySelectorAll(".toggle button").forEach(b =>
+  b.addEventListener("click", () => setVal("dir", b.dataset.dir)));
+$("club").addEventListener("change", e => setVal("club", e.target.value));
+
+// ---------- My Clubs ----------
+function buildClubRows() {
+  $("clubRows").innerHTML = S.clubs.map((c, i) => `
+    <tr class="${c.inBag ? "" : "off"}">
+      <td><input type="checkbox" data-i="${i}" data-k="inBag" ${c.inBag ? "checked" : ""} aria-label="${c.name} in bag"></td>
+      <td class="name">${c.name}</td>
+      <td><input type="number" inputmode="numeric" data-i="${i}" data-k="carry" value="${c.carry}" aria-label="${c.name} carry"></td>
+      <td><input type="number" inputmode="numeric" data-i="${i}" data-k="angle" value="${c.angle}" aria-label="${c.name} descent angle"></td>
+    </tr>`).join("");
+  $("ratio").value = S.downRatio;
+}
+$("clubRows").addEventListener("input", e => {
+  const t = e.target, c = S.clubs[+t.dataset.i];
+  if (!c) return;
+  if (t.dataset.k === "inBag") { c.inBag = t.checked; t.closest("tr").classList.toggle("off", !t.checked); }
+  else c[t.dataset.k] = parseFloat(t.value) || 0;
+  save();
+});
+$("ratio").addEventListener("input", e => {
+  const v = parseFloat(e.target.value); if (v > 0) { S.downRatio = v; save(); }
+});
+function show(settings) {
+  $("calcView").hidden = settings; $("setView").hidden = !settings;
+  $("title").textContent = settings ? "My Clubs" : "Slope Yardage";
+  $("navBtn").textContent = settings ? "Done" : "My Clubs";
+  if (settings) buildClubRows(); else { fillClubSelect(); render(); }
+  window.scrollTo(0, 0);
+}
+$("navBtn").addEventListener("click", () => show($("calcView").hidden === false));
+$("doneBtn").addEventListener("click", () => show(false));
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all clubs to the default distances and angles?")) return;
+  S.clubs = defaults().clubs; S.downRatio = 0.9; save(); buildClubRows();
+});
+
+fillClubSelect(); render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
